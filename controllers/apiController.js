@@ -85,5 +85,7 @@ export const image = catchAsyncErrors(async (req, res, next) => {
 
   res.set('Content-Type', imageRes.headers['content-type']);
   res.set('Cache-Control', 'public, max-age=315360000');
+  // an upstream abort mid-body would otherwise be an unhandled 'error' event and crash the process
+  imageRes.data.on('error', next);
   return imageRes.data.pipe(res);
 });
